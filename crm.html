@@ -1,0 +1,15 @@
+<!doctype html><html lang="pt-BR"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>CRM · Canal Dark com IA</title>
+<style>body{font-family:system-ui;background:#14100c;color:#f5efe4;margin:0;padding:24px}h1{font-size:28px}.cards{display:grid;grid-template-columns:repeat(auto-fit,minmax(160px,1fr));gap:12px}.card{background:#221b14;border:1px solid #3a2f22;border-radius:14px;padding:16px}.card b{font-size:30px;display:block;color:#9be815}table{width:100%;border-collapse:collapse;margin-top:20px;font-size:14px}td,th{padding:10px;border-bottom:1px solid #3a2f22;text-align:left}input,button{padding:12px;border-radius:10px;border:1px solid #3a2f22}button{background:#9be815;font-weight:800;cursor:pointer}.ok{color:#9be815}.pend{color:#ffb020}</style></head>
+<body><h1>📊 CRM Canal Dark com IA</h1>
+<div id="login"><p>🔐 Digite a senha do CRM.</p><input id="pw" type="password" placeholder="Senha"> <button onclick="entrar()">Entrar</button><p id="err"></p></div>
+<div id="app" style="display:none"><div class="cards" id="cards"></div><table><thead><tr><th>Data</th><th>Status</th><th>Comprador</th><th>Valor</th><th>Pagamento</th><th>Download</th><th>Meta CAPI</th><th>Origem</th></tr></thead><tbody id="rows"></tbody></table></div>
+<script>
+const API='https://ebook-checkout.clipflow-stripe-worker.workers.dev/api/crm/summary';
+async function entrar(){const pw=document.getElementById('pw').value;sessionStorage.setItem('crm_pw',pw);carregar(pw)}
+async function carregar(pw){const r=await fetch(API,{headers:{authorization:'Bearer '+pw}});const d=await r.json();
+if(!r.ok){document.getElementById('err').textContent='❌ '+d.error;return}
+document.getElementById('login').style.display='none';document.getElementById('app').style.display='block';
+document.getElementById('cards').innerHTML=[['Pedidos',d.totalOrders],['Vendas aprovadas',d.approved],['Receita','R$ '+d.revenue.toFixed(2).replace('.',',')],['Meta CAPI',d.metaConfigured?'✅ Conectada':'❌ Não']].map(x=>`<div class="card">${x[0]}<b>${x[1]}</b></div>`).join('');
+document.getElementById('rows').innerHTML=d.orders.map(o=>`<tr><td>${new Date(o.createdAt).toLocaleString('pt-BR')}</td><td class="${o.status==='approved'?'ok':'pend'}">${o.status==='approved'?'✅ Aprovado':'⏳ Pendente'}</td><td>${o.buyerName||''}<br>${o.buyerEmail||'—'}</td><td>R$ ${o.amount.toFixed(2).replace('.',',')}</td><td>${o.paymentMethod||'—'}</td><td>${o.downloadUsedAt?'✅ Baixou':'—'}</td><td>${o.metaPurchase?.sent?'✅ Purchase enviado':o.metaPurchase?.error?'❌ Erro':'—'}</td><td>${o.utm?.content||o.utm?.campaign||o.utm?.source||'direto'}</td></tr>`).join('')||'<tr><td colspan="8">Nenhum pedido ainda.</td></tr>';}
+const saved=sessionStorage.getItem('crm_pw');if(saved)carregar(saved);
+</script></body></html>
