@@ -1,15 +1,34 @@
 <!doctype html><html lang="pt-BR"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>CRM · Canal Dark com IA</title>
-<style>body{font-family:system-ui;background:#14100c;color:#f5efe4;margin:0;padding:24px}h1{font-size:28px}.cards{display:grid;grid-template-columns:repeat(auto-fit,minmax(160px,1fr));gap:12px}.card{background:#221b14;border:1px solid #3a2f22;border-radius:14px;padding:16px}.card b{font-size:30px;display:block;color:#9be815}table{width:100%;border-collapse:collapse;margin-top:20px;font-size:14px}td,th{padding:10px;border-bottom:1px solid #3a2f22;text-align:left}input,button{padding:12px;border-radius:10px;border:1px solid #3a2f22}button{background:#9be815;font-weight:800;cursor:pointer}.ok{color:#9be815}.pend{color:#ffb020}</style></head>
+<style>body{font-family:system-ui;background:#14100c;color:#f5efe4;margin:0;padding:24px}h1{font-size:28px}h2{margin-top:28px}.cards{display:grid;grid-template-columns:repeat(auto-fit,minmax(160px,1fr));gap:12px}.card{background:#221b14;border:1px solid #3a2f22;border-radius:14px;padding:16px}.card b{font-size:28px;display:block;color:#9be815}.card small{color:#cbbfa8}table{width:100%;border-collapse:collapse;margin-top:12px;font-size:14px}td,th{padding:10px;border-bottom:1px solid #3a2f22;text-align:left}input,button,select{padding:12px;border-radius:10px;border:1px solid #3a2f22;background:#221b14;color:#f5efe4}button{background:#9be815;color:#14100c;font-weight:800;cursor:pointer}.ok{color:#9be815}.pend{color:#ffb020}.err{color:#ff5a5a}.bar{background:#3a2f22;height:10px;border-radius:99px;overflow:hidden}.bar i{display:block;height:100%;background:#9be815}.tools{display:flex;gap:8px;flex-wrap:wrap;margin:16px 0}</style></head>
 <body><h1>📊 CRM Canal Dark com IA</h1>
 <div id="login"><p>🔐 Digite a senha do CRM.</p><input id="pw" type="password" placeholder="Senha"> <button onclick="entrar()">Entrar</button><p id="err"></p></div>
-<div id="app" style="display:none"><div class="cards" id="cards"></div><table><thead><tr><th>Data</th><th>Status</th><th>Comprador</th><th>Valor</th><th>Pagamento</th><th>Download</th><th>Meta CAPI</th><th>Origem</th></tr></thead><tbody id="rows"></tbody></table></div>
+<div id="app" style="display:none">
+<div class="tools"><input id="q" placeholder="Buscar nome ou e-mail" oninput="render()"><select id="f" onchange="render()"><option value="">Todos</option><option value="approved">Aprovados</option><option value="pending">Pendentes</option><option value="metaerr">Erro Meta</option><option value="nodl">Não baixou</option></select><button onclick="csv()">⬇️ Exportar CSV</button><button onclick="carregar(sessionStorage.getItem('crm_pw'))">🔄 Atualizar</button></div>
+<div class="cards" id="cards"></div>
+<h2>🎯 Vendas por vídeo (UTM)</h2><div id="utm"></div>
+<h2>🧾 Pedidos</h2><table><thead><tr><th>Data</th><th>Status</th><th>Comprador</th><th>Valor</th><th>Pagamento</th><th>Download</th><th>Meta CAPI</th><th>Origem</th></tr></thead><tbody id="rows"></tbody></table>
+<h2>📱 Cliques para o ClipFlow</h2><div id="clicks"></div>
+</div>
 <script>
-const API='https://ebook-checkout.clipflow-stripe-worker.workers.dev/api/crm/summary';
+const API='https://ebook-checkout.clipflow-stripe-worker.workers.dev/api/crm/summary';let D=null;
+const brl=v=>'R$ '+Number(v||0).toFixed(2).replace('.',',');
 async function entrar(){const pw=document.getElementById('pw').value;sessionStorage.setItem('crm_pw',pw);carregar(pw)}
 async function carregar(pw){const r=await fetch(API,{headers:{authorization:'Bearer '+pw}});const d=await r.json();
-if(!r.ok){document.getElementById('err').textContent='❌ '+d.error;return}
-document.getElementById('login').style.display='none';document.getElementById('app').style.display='block';
-document.getElementById('cards').innerHTML=[['Pedidos',d.totalOrders],['Vendas aprovadas',d.approved],['Receita','R$ '+d.revenue.toFixed(2).replace('.',',')],['Meta CAPI',d.metaConfigured?'✅ Conectada':'❌ Não'],['Cliques p/ ClipFlow (PDF)',d.clipflowClicks?.total||0]].map(x=>`<div class="card">${x[0]}<b>${x[1]}</b></div>`).join('');
-document.getElementById('rows').innerHTML=d.orders.map(o=>`<tr><td>${new Date(o.createdAt).toLocaleString('pt-BR')}</td><td class="${o.status==='approved'?'ok':'pend'}">${o.status==='approved'?'✅ Aprovado':'⏳ Pendente'}</td><td>${o.buyerName||''}<br>${o.buyerEmail||'—'}</td><td>R$ ${o.amount.toFixed(2).replace('.',',')}</td><td>${o.paymentMethod||'—'}</td><td>${o.downloadUsedAt?'✅ Baixou':'—'}</td><td>${o.metaPurchase?.sent?'✅ Purchase enviado':o.metaPurchase?.error?'❌ Erro':'—'}</td><td>${o.utm?.content||o.utm?.campaign||o.utm?.source||'direto'}</td></tr>`).join('')||'<tr><td colspan="8">Nenhum pedido ainda.</td></tr>';}
+if(!r.ok){document.getElementById('err').textContent='❌ '+d.error;return}D=d;
+document.getElementById('login').style.display='none';document.getElementById('app').style.display='block';render()}
+function render(){const d=D,o=d.orders||[],ap=o.filter(x=>x.status==='approved'),pe=o.filter(x=>x.status!=='approved');
+const hoje=new Date().toDateString(),revHoje=ap.filter(x=>new Date(x.createdAt).toDateString()===hoje).reduce((a,x)=>a+x.amount,0);
+const conv=o.length?(ap.length/o.length*100).toFixed(1).replace('.',',')+'%':'—';
+const dl=ap.filter(x=>x.downloadUsedAt).length,metaErr=ap.filter(x=>x.metaPurchase?.error).length;
+document.getElementById('cards').innerHTML=[['Vendas aprovadas',d.approved,'de '+d.totalOrders+' pedidos'],['Receita total',brl(d.revenue),'ticket '+brl(d.approved?d.revenue/d.approved:0)],['Receita hoje',brl(revHoje),''],['Conversão checkout',conv,pe.length+' pendentes p/ recuperar'],['Baixaram o ebook',dl+' / '+ap.length,ap.length?Math.round(dl/ap.length*100)+'% dos compradores':''],['Meta CAPI',d.metaConfigured?'✅ Conectada':'❌ Não',metaErr?metaErr+' erro(s) de Purchase':'sem erros'],['Cliques p/ ClipFlow',d.clipflowClicks?.total||0,'via PDF e obrigado']].map(x=>`<div class="card">${x[0]}<b>${x[1]}</b><small>${x[2]||''}</small></div>`).join('');
+const by={};ap.forEach(x=>{const k=x.utm?.content||x.utm?.campaign||x.utm?.source||'direto';by[k]=(by[k]||0)+1});
+const max=Math.max(1,...Object.values(by));
+document.getElementById('utm').innerHTML=Object.entries(by).sort((a,b)=>b[1]-a[1]).map(([k,v])=>`<p>${k}: <b>${v}</b> venda(s) · ${brl(v*9.9)}</p><div class="bar"><i style="width:${v/max*100}%"></i></div>`).join('')||'<p>Nenhuma venda ainda.</p>';
+const q=(document.getElementById('q').value||'').toLowerCase(),f=document.getElementById('f').value;
+let list=o.filter(x=>(!q||((x.buyerName||'')+' '+(x.buyerEmail||'')).toLowerCase().includes(q))&&(!f||(f==='approved'&&x.status==='approved')||(f==='pending'&&x.status!=='approved')||(f==='metaerr'&&x.metaPurchase?.error)||(f==='nodl'&&x.status==='approved'&&!x.downloadUsedAt)));
+document.getElementById('rows').innerHTML=list.map(x=>`<tr><td>${new Date(x.createdAt).toLocaleString('pt-BR')}</td><td class="${x.status==='approved'?'ok':'pend'}">${x.status==='approved'?'✅ Aprovado':'⏳ Pendente'}</td><td>${x.buyerName||''}<br>${x.buyerEmail||'—'}</td><td>${brl(x.amount)}</td><td>${x.paymentMethod||'—'}</td><td>${x.downloadUsedAt?'✅ Baixou':'—'}</td><td class="${x.metaPurchase?.error?'err':''}">${x.metaPurchase?.sent?'✅ Purchase enviado':x.metaPurchase?.error?'❌ Erro':'—'}</td><td>${x.utm?.content||x.utm?.campaign||x.utm?.source||'direto'}</td></tr>`).join('')||'<tr><td colspan="8">Nenhum pedido.</td></tr>';
+document.getElementById('clicks').innerHTML=Object.entries(d.clipflowClicks||{}).filter(([k])=>k!=='total').map(([k,v])=>`<p>${k}: <b>${v}</b> clique(s)</p>`).join('')||'<p>Nenhum clique ainda.</p>'}
+function csv(){const rows=[['data','status','nome','email','valor','pagamento','download','meta','origem'],...(D.orders||[]).map(o=>[o.createdAt,o.status,o.buyerName||'',o.buyerEmail||'',o.amount,o.paymentMethod||'',o.downloadUsedAt||'',o.metaPurchase?.sent?'enviado':o.metaPurchase?.error?'erro':'',o.utm?.content||''])];
+const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([rows.map(r=>r.join(';')).join('\n')],{type:'text/csv'}));a.download='crm-ebook.csv';a.click()}
 const saved=sessionStorage.getItem('crm_pw');if(saved)carregar(saved);
 </script></body></html>
