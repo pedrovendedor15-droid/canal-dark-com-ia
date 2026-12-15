@@ -120,7 +120,7 @@ a.addEventListener('click',function(){if(window.fbq)fbq('track','InitiateCheckou
 </script>
 <script>const v=document.querySelector("video");new IntersectionObserver(e=>{e.forEach(x=>x.isIntersecting?v.play().catch(()=>{}):v.pause())},{threshold:.5}).observe(v);</script><script>document.getElementById("som").onclick=()=>{const v=document.querySelector("video");v.muted=false;v.currentTime=0;v.play();document.getElementById("som").remove()};</script><script>
 const v2=document.querySelector("video");
-function gate(){const t=v2.currentTime;document.querySelectorAll("a[href*='checkout'],.sticky,section,footer").forEach(el=>{if(t<40){el.style.display="none"}else{el.style.display=""}})}
+function gate(){const t=v2.currentTime;document.querySelectorAll("a[href*='checkout'],.sticky,section,footer").forEach(el=>{if(t<52){el.style.display="none"}else{el.style.display=""}})}
 v2.addEventListener("timeupdate",gate);gate();
-</script></body>
+</script><div id="role" style="display:none;text-align:center;margin:14px auto"><button onclick="window.scrollBy({top:600,behavior:'smooth'})" style="background:#ffd400;color:#000;border:0;border-radius:999px;padding:14px 22px;font-weight:900">⬇️ Role para baixo e veja a oferta</button></div><script>const v3=document.querySelector("video");v3.addEventListener("timeupdate",()=>{if(v3.currentTime>=52)document.getElementById("role").style.display="block"});</script></body>
 </html>
