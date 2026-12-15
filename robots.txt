@@ -1,0 +1,4 @@
+User-agent: *
+Allow: /
+
+Sitemap: https://canal-dark-com-ia.pages.dev/sitemap.xml
