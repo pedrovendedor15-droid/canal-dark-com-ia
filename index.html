@@ -53,7 +53,7 @@ fbq('init','1877163430103092');fbq('track','PageView');
 <div class="wrap">
 <h1>🎬 Crie um canal <span class="y">sem aparecer</span> usando IA</h1>
 <p class="sub">📘 O ebook completo para montar seu canal dark do zero e postar todo dia, mesmo sem equipamento e sem experiência.</p>
-<video controls playsinline preload="metadata" style="display:block;width:min(100%,420px);aspect-ratio:9/16;object-fit:cover;margin:0 auto;border:3px solid #ffd400;border-radius:16px;background:#000" src="mini-vsl.mp4"></video>
+<video controls playsinline muted autoplay loop preload="auto" style="display:block;width:min(100%,420px);aspect-ratio:9/16;object-fit:cover;margin:0 auto;border:3px solid #ffd400;border-radius:16px;background:#000" src="mini-vsl.mp4"></video>
 </div>
 <div class="price"><s>R$ 47,00</s> <b>R$ 27,00</b><span>🔥 43% de desconto · Pagamento único</span></div>
 <a class="btn buy" href="https://ebook-checkout.clipflow-stripe-worker.workers.dev/checkout">🚀 Quero o ebook agora</a>
@@ -118,5 +118,5 @@ if(q)a.href=a.href+q;
 a.addEventListener('click',function(){if(window.fbq)fbq('track','InitiateCheckout',{value:27,currency:'BRL'})});
 });})();
 </script>
-</body>
+<script>const v=document.querySelector("video");new IntersectionObserver(e=>{e.forEach(x=>x.isIntersecting?v.play().catch(()=>{}):v.pause())},{threshold:.5}).observe(v);</script></body>
 </html>
