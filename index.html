@@ -136,9 +136,5 @@ if(q)a.href=a.href+q;
 a.addEventListener('click',function(){if(window.fbq)fbq('track','InitiateCheckout',{value:27,currency:'BRL'})});
 });})();
 </script>
-<script>const v=document.querySelector("video");new IntersectionObserver(e=>{e.forEach(x=>x.isIntersecting?v.play().catch(()=>{}):v.pause())},{threshold:.5}).observe(v);</script><script>document.getElementById("som").onclick=()=>{const v=document.querySelector("video");v.muted=false;v.currentTime=0;v.play();document.getElementById("som").remove()};</script><script>
-const v2=document.querySelector("video");
-function gate(){const t=v2.currentTime;document.querySelectorAll("a[href*='checkout'],.sticky,section,footer").forEach(el=>{if(t<40){el.style.display="none"}else{el.style.display=""}})}
-v2.addEventListener("timeupdate",gate);gate();
-</script></body>
+<script>const v=document.querySelector("video");new IntersectionObserver(e=>{e.forEach(x=>x.isIntersecting?v.play().catch(()=>{}):v.pause())},{threshold:.5}).observe(v);</script><script>document.getElementById("som").onclick=()=>{const v=document.querySelector("video");v.muted=false;v.currentTime=0;v.play();document.getElementById("som").remove()};</script></body>
 </html>
