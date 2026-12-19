@@ -136,5 +136,5 @@ if(q)a.href=a.href+q;
 a.addEventListener('click',function(){if(window.fbq)fbq('track','InitiateCheckout',{value:27,currency:'BRL'})});
 });})();
 </script>
-<script>const v=document.querySelector("video");new IntersectionObserver(e=>{e.forEach(x=>x.isIntersecting?v.play().catch(()=>{}):v.pause())},{threshold:.5}).observe(v);</script><script>document.getElementById("som").onclick=()=>{const v=document.querySelector("video");v.muted=false;v.currentTime=0;v.play();document.getElementById("som").remove()};</script></body>
+<script>const v=document.querySelector("video");new IntersectionObserver(e=>{e.forEach(x=>x.isIntersecting?v.play().catch(()=>{}):v.pause())},{threshold:.5}).observe(v);</script><script>document.getElementById("som").onclick=()=>{const v=document.querySelector("video");v.muted=false;v.currentTime=0;v.play();document.getElementById("som").remove();v.addEventListener('timeupdate',function(){var p=v.duration?v.currentTime/v.duration:0;[.25,.5,.75,1].forEach(function(m){if(p>=m&&!v['v'+m]){v['v'+m]=1;if(window.fbq)fbq('trackCustom','VSL_'+(m*100),{percent:m*100,seconds:Math.round(v.currentTime)})}})});};</script></body>
 </html>
