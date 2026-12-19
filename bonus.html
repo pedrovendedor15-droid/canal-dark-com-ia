@@ -1,0 +1,79 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Seu bônus — Mapa dos 7 nichos dark + roteiro do 1º vídeo</title>
+<meta name="description" content="Baixe grátis o mapa dos 7 nichos dark com potencial em dólar + o roteiro do primeiro vídeo pronto para produzir com IA.">
+<style>
+  :root{--preto:#0a0a0a;--card:#161616;--linha:#2b2b2b;--vermelho:#e50914;--amarelo:#ffd400;--texto:#f5f5f5;--suave:#bdbdbd}
+  *{box-sizing:border-box}
+  body{margin:0;background:var(--preto);color:var(--texto);font-family:Arial,Helvetica,sans-serif;-webkit-font-smoothing:antialiased}
+  .faixa{background:var(--amarelo);color:#000;text-align:center;font-weight:900;text-transform:uppercase;letter-spacing:.04em;padding:10px 14px;font-size:14px}
+  main{max-width:620px;margin:0 auto;padding:28px 18px 40px}
+  .selo{display:inline-block;background:var(--vermelho);color:#fff;font-weight:900;text-transform:uppercase;font-size:13px;letter-spacing:.06em;padding:6px 12px;border-radius:999px}
+  h1{font-size:clamp(34px,9vw,52px);line-height:.98;text-transform:uppercase;margin:16px 0 12px;font-weight:900}
+  h1 .y{color:var(--amarelo)}
+  .sub{color:var(--suave);font-size:18px;line-height:1.45;margin:0 0 20px}
+  .capa{width:100%;border-radius:16px;border:1px solid var(--linha);display:block;margin:0 0 20px}
+  .btn{display:block;text-align:center;background:var(--vermelho);color:#fff;text-decoration:none;font-weight:900;text-transform:uppercase;font-size:18px;padding:19px 16px;border-radius:12px;box-shadow:0 8px 24px rgba(229,9,20,.35)}
+  .btn:active{transform:scale(.99)}
+  .mini{text-align:center;color:var(--suave);font-size:13px;margin:10px 0 0}
+  .card{background:var(--card);border:1px solid var(--linha);border-radius:16px;padding:22px;margin-top:28px}
+  .card h2{margin:0 0 10px;font-size:26px;line-height:1.1;text-transform:uppercase;font-weight:900}
+  .card h2 .y{color:var(--amarelo)}
+  .card p{color:var(--suave);line-height:1.5;margin:0 0 14px}
+  ul{margin:0 0 18px;padding:0;list-style:none}
+  li{padding:7px 0 7px 28px;position:relative;line-height:1.4}
+  li::before{content:"✓";position:absolute;left:0;color:var(--amarelo);font-weight:900}
+  .preco{display:flex;align-items:center;justify-content:center;flex-wrap:wrap;gap:10px;text-align:center;margin:0 0 16px}
+  .preco b{font-size:40px;color:var(--amarelo)}
+  .preco span{color:var(--suave)}
+  .garantia{border:1px dashed var(--amarelo);border-radius:12px;padding:14px;text-align:center;margin-top:16px;color:var(--texto)}
+  footer{max-width:620px;margin:0 auto;padding:0 18px 36px;color:#8a8a8a;font-size:12px;line-height:1.5;text-align:center}
+</style>
+</head>
+<body>
+<div class="faixa">🎁 Bônus grátis liberado</div>
+<main>
+  <span class="selo">Mapa + roteiro</span>
+  <h1>Mapa dos <span class="y">7 nichos dark</span> + roteiro do 1º vídeo</h1>
+  <p class="sub">Escolha o nicho com potencial em dólar e saia com o roteiro do primeiro vídeo pronto para produzir com IA — sem aparecer.</p>
+  <img class="capa" src="assets/hero-canal-dark.jpg" alt="Canal dark produzido com IA pelo celular">
+  <a class="btn" id="baixar" href="https://ebook-checkout.clipflow-stripe-worker.workers.dev/go/instagram?dest=bonus">⬇️ Baixar meu bônus grátis</a>
+  <p class="mini">PDF de 9 páginas · abre direto no celular · salva pra não perder</p>
+
+  <section class="card">
+    <h2>O bônus é o começo. <span class="y">O canal pronto</span> é o próximo passo.</h2>
+    <p>No sábado, ao vivo comigo, você executa o que o mapa só aponta:</p>
+    <ul>
+      <li>Imersão ao vivo de 2 horas — sábado 26/12, das 19h às 21h</li>
+      <li>Ebook completo “Como Criar Canal Dark com IA” (70 páginas)</li>
+      <li>Nicho, canal, roteiro, voz, capa e primeiro vídeo feitos junto</li>
+      <li>Cortes e calendário de 30 dias para não travar depois</li>
+    </ul>
+    <div class="preco"><b>R$ 27</b><span>pagamento único · Pix ou cartão</span></div>
+    <a class="btn" id="oferta" href="https://canal-dark-com-ia.pages.dev/?utm_source=bonus&amp;utm_medium=landing&amp;utm_campaign=bonus-canal">🚀 Quero a imersão + ebook</a>
+    <div class="garantia">🛡️ <b>Garantia de 7 dias.</b> Se não fizer sentido pra você, pede o reembolso.</div>
+  </section>
+</main>
+<footer>Resultados dependem da sua dedicação e da aplicação do método. Nenhum ganho é garantido.<br>Pedro Ramos · produtor audiovisual e marketing digital</footer>
+<script>
+(function(){
+  var q = new URLSearchParams(location.search);
+  var lead = q.get('lead_id') || q.get('lead');
+  if (lead) {
+    var baixar = document.getElementById('baixar');
+    baixar.href += '&lead=' + encodeURIComponent(lead);
+    var oferta = document.getElementById('oferta');
+    oferta.href += '&lead_id=' + encodeURIComponent(lead);
+  }
+  // repassa UTMs/fbclid de entrada para a oferta, sem sobrescrever a origem do bônus
+  var oferta2 = document.getElementById('oferta');
+  ['fbclid'].forEach(function(k){
+    if (q.get(k)) oferta2.href += '&' + k + '=' + encodeURIComponent(q.get(k));
+  });
+})();
+</script>
+</body>
+</html>
