@@ -40,8 +40,8 @@
   <h1>Mapa dos <span class="y">7 nichos dark</span> + roteiro do 1º vídeo</h1>
   <p class="sub">Escolha o nicho com potencial em dólar e saia com o roteiro do primeiro vídeo pronto para produzir com IA — sem aparecer.</p>
   <img class="capa" src="assets/hero-canal-dark.jpg" alt="Canal dark produzido com IA pelo celular">
-  <a class="btn" id="baixar" href="https://ebook-checkout.clipflow-stripe-worker.workers.dev/go/instagram?dest=bonus">⬇️ Baixar meu bônus grátis</a>
-  <p class="mini">PDF de 9 páginas · abre direto no celular · salva pra não perder</p>
+  <a class="btn" id="baixar" target="_blank" rel="noopener" href="https://ebook-checkout.clipflow-stripe-worker.workers.dev/go/instagram?dest=bonus">⬇️ Baixar meu bônus grátis</a>
+  <p class="mini">PDF de 9 páginas · abre em outra aba, você continua aqui · salva pra não perder</p>
 
   <section class="card">
     <h2>O bônus é o começo. <span class="y">O canal pronto</span> é o próximo passo.</h2>
@@ -59,6 +59,10 @@
 </main>
 <footer>Resultados dependem da sua dedicação e da aplicação do método. Nenhum ganho é garantido.<br>Pedro Ramos · produtor audiovisual e marketing digital</footer>
 <script>
+// Pixel iniciado SEM PageView/ViewContent: a página do bônus não polui o dataset.
+// O ViewContent só dispara no clique do botão da imersão + ebook (navegador + CAPI, mesmo event_id).
+!function(f,b,e,v,n,t,s){if(f.fbq)return;n=f.fbq=function(){n.callMethod?n.callMethod.apply(n,arguments):n.queue.push(arguments)};if(!f._fbq)f._fbq=n;n.push=n;n.loaded=!0;n.version='2.0';n.queue=[];t=b.createElement(e);t.async=!0;t.src=v;s=b.getElementsByTagName(e)[0];s.parentNode.insertBefore(t,s)}(window,document,'script','https://connect.facebook.net/en_US/fbevents.js');
+fbq('init','1877163430103092');
 (function(){
   var q = new URLSearchParams(location.search);
   var lead = q.get('lead_id') || q.get('lead');
@@ -72,6 +76,37 @@
   var oferta2 = document.getElementById('oferta');
   ['fbclid'].forEach(function(k){
     if (q.get(k)) oferta2.href += '&' + k + '=' + encodeURIComponent(q.get(k));
+  });
+  // ViewContent somente neste clique (nunca na abertura da página nem no download).
+  var disparou = false;
+  oferta2.addEventListener('click', function(){
+    if (disparou) return;
+    disparou = true;
+    var eventId = 'vc_' + Date.now().toString(36) + '_' + Math.random().toString(36).slice(2, 10);
+    try {
+      fbq('track', 'ViewContent',
+        {value: 27.00, currency: 'BRL', content_ids: ['entrada-ebook-imersao'], content_type: 'product', num_items: 1},
+        {eventID: eventId});
+    } catch (e) {}
+    function cookie(nome){
+      var m = document.cookie.match(new RegExp('(?:^|; )' + nome + '=([^;]*)'));
+      return m ? decodeURIComponent(m[1]) : null;
+    }
+    try {
+      fetch('https://ebook-checkout.clipflow-stripe-worker.workers.dev/api/meta/view-content', {
+        method: 'POST',
+        keepalive: true,
+        headers: {'content-type': 'application/json'},
+        body: JSON.stringify({
+          event_id: eventId,
+          lead_id: lead || null,
+          fbp: cookie('_fbp'),
+          fbc: cookie('_fbc'),
+          fbclid: q.get('fbclid') || null,
+          event_source_url: location.href
+        })
+      }).catch(function(){});
+    } catch (e) {}
   });
 })();
 </script>
