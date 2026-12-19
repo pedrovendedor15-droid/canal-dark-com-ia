@@ -40,8 +40,8 @@
   <h1>Mapa dos <span class="y">7 nichos dark</span> + roteiro do 1º vídeo</h1>
   <p class="sub">Escolha o nicho com potencial em dólar e saia com o roteiro do primeiro vídeo pronto para produzir com IA — sem aparecer.</p>
   <img class="capa" src="assets/hero-canal-dark.jpg" alt="Canal dark produzido com IA pelo celular">
-  <a class="btn" id="baixar" target="_blank" rel="noopener" href="https://ebook-checkout.clipflow-stripe-worker.workers.dev/go/instagram?dest=bonus">⬇️ Baixar meu bônus grátis</a>
-  <p class="mini">PDF de 9 páginas · abre em outra aba, você continua aqui · salva pra não perder</p>
+  <a class="btn" id="baixar" download="mapa-7-nichos-dark.pdf" href="https://ebook-checkout.clipflow-stripe-worker.workers.dev/go/instagram?dest=bonus">⬇️ Baixar meu bônus grátis</a>
+  <p class="mini" id="baixar-status">PDF de 9 páginas · baixa direto no seu celular, você continua nesta página</p>
 
   <section class="card">
     <h2>O bônus é o começo. <span class="y">O canal pronto</span> é o próximo passo.</h2>
@@ -52,7 +52,6 @@
       <li>Nicho, canal, roteiro, voz, capa e primeiro vídeo feitos junto</li>
       <li>Cortes e calendário de 30 dias para não travar depois</li>
     </ul>
-    <div class="preco"><b>R$ 27</b><span>pagamento único · Pix ou cartão</span></div>
     <a class="btn" id="oferta" href="https://canal-dark-com-ia.pages.dev/?utm_source=bonus&amp;utm_medium=landing&amp;utm_campaign=bonus-canal">🚀 Quero a imersão + ebook</a>
     <div class="garantia">🛡️ <b>Garantia de 7 dias.</b> Se não fizer sentido pra você, pede o reembolso.</div>
   </section>
@@ -66,9 +65,53 @@ fbq('init','1877163430103092');
 (function(){
   var q = new URLSearchParams(location.search);
   var lead = q.get('lead_id') || q.get('lead');
+  var baixar = document.getElementById('baixar');
+  var baixarStatus = document.getElementById('baixar-status');
+  var baixarTexto = baixar.textContent;
+  // Download de verdade, sem sair da página: monta o PDF (assets do mesmo
+  // domínio) e dispara o download do arquivo. Nada de redirecionar/abrir o PDF.
+  // Sem ViewContent aqui: download não é clique na oferta.
+  baixar.addEventListener('click', function(ev){
+    ev.preventDefault();
+    if (baixar.dataset.baixando) return;
+    baixar.dataset.baixando = '1';
+    baixar.textContent = '⏳ Baixando seu bônus...';
+    // Registra o clique do lead no worker sem navegar (aborta o corpo da resposta).
+    try {
+      var ctrl = new AbortController();
+      setTimeout(function(){ try { ctrl.abort(); } catch (e) {} }, 1200);
+      fetch(baixar.href + (lead ? '&lead=' + encodeURIComponent(lead) : ''),
+        {mode: 'no-cors', keepalive: true, signal: ctrl.signal}).catch(function(){});
+    } catch (e) {}
+    var partes = ['assets/bonus-canal.part00.txt', 'assets/bonus-canal.part01.txt', 'assets/bonus-canal.part02.txt'];
+    Promise.all(partes.map(function(p){
+      return fetch(p).then(function(r){ if (!r.ok) throw new Error(p); return r.text(); });
+    })).then(function(textos){
+      var b64 = textos.join('');
+      var bin = atob(b64);
+      var bytes = new Uint8Array(bin.length);
+      for (var i = 0; i < bin.length; i++) bytes[i] = bin.charCodeAt(i);
+      var blob = new Blob([bytes], {type: 'application/pdf'});
+      var url = URL.createObjectURL(blob);
+      var a = document.createElement('a');
+      a.href = url;
+      a.download = 'mapa-7-nichos-dark.pdf';
+      document.body.appendChild(a);
+      a.click();
+      a.remove();
+      setTimeout(function(){ URL.revokeObjectURL(url); }, 4000);
+      baixar.textContent = '✅ Bônus baixado!';
+      baixarStatus.textContent = 'Confira a pasta de downloads do celular · role para baixo e veja o próximo passo 👇';
+      delete baixar.dataset.baixando;
+    }).catch(function(){
+      // Último recurso (navegador interno que bloqueia download): abre o PDF
+      // em outra aba para a pessoa não ficar sem o bônus.
+      baixar.textContent = baixarTexto;
+      delete baixar.dataset.baixando;
+      window.open(baixar.href + (lead ? '&lead=' + encodeURIComponent(lead) : ''), '_blank');
+    });
+  });
   if (lead) {
-    var baixar = document.getElementById('baixar');
-    baixar.href += '&lead=' + encodeURIComponent(lead);
     var oferta = document.getElementById('oferta');
     oferta.href += '&lead_id=' + encodeURIComponent(lead);
   }
