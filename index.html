@@ -109,7 +109,7 @@ fbq('init','1877163430103092');fbq('track','PageView');
     wantSound=true;
     if(ready)playWithSound(); else setLabel('CARREGANDO VÍDEO…');
   });
-  var N=7, urls=[];
+  video.src='/mini-vsl-r47-final.mp4';video.load();onReady();return;var N=7, urls=[];
   for(var i=0;i<N;i++)urls.push('/assets/vsl-imersao.part'+(i<10?'0':'')+i+'.txt');
   Promise.all(urls.map(function(u){return fetch(u).then(function(r){if(!r.ok)throw new Error(u);return r.text();});}))
   .then(function(texts){
@@ -120,7 +120,7 @@ fbq('init','1877163430103092');fbq('track','PageView');
     onReady();
   })
   .catch(function(){
-    video.src='/mini-vsl.mp4';
+    video.src='/mini-vsl-r47-final.mp4';
     video.load();
     onReady();
   });
