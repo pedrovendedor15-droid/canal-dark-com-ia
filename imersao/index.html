@@ -72,7 +72,7 @@
     <span class="badge">Apenas 50 vagas</span>
   </div>
   <div class="price"><span data-lote-nome>Lote 1</span> por <strong data-preco>R$ 297</strong></div>
-  <p class="parcelado" data-parcelado>ou em até 12x de R$ 30,68 no cartão (com juros)</p>
+  <p class="parcelado" data-parcelado>ou em até 12x de R$ 30,68 no cartão</p>
   <p class="lock-note" data-vagas>Restam 50 de 50 vagas.</p>
   <a class="btn buy" href="https://pay.cakto.com.br/b7j7sgs_1589576">Quero minha vaga por <span data-preco>R$ 297</span></a>
   <p class="lock-note">Pagamento pela Cakto, com cartão e Pix. Garantia de 7 dias.</p>
@@ -217,11 +217,11 @@
 // Fallback estático da página: lote 1, R$ 297, checkout do lote 1.
 (function () {
   var API = "https://imersao-lotes-controlador.clipflow-stripe-worker.workers.dev/lote";
-  // Parcelado máximo de cada lote, conferido nos checkouts reais da Cakto em 2026-12-30 (cartão, com juros).
+  // Parcelado máximo de cada lote, conferido nos checkouts reais da Cakto em 2026-12-30 (cartão).
   var PARCELADO = {
-    1: "ou em até 12x de R$ 30,68 no cartão (com juros)",
-    2: "ou em até 12x de R$ 41,01 no cartão (com juros)",
-    3: "ou em até 12x de R$ 51,34 no cartão (com juros)"
+    1: "ou em até 12x de R$ 30,68 no cartão",
+    2: "ou em até 12x de R$ 41,01 no cartão",
+    3: "ou em até 12x de R$ 51,34 no cartão"
   };
   function fmt(v) { return "R$ " + Number(v).toLocaleString("pt-BR"); }
   function nomeLote(e) {

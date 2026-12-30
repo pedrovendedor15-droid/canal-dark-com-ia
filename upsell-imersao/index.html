@@ -236,7 +236,7 @@
       <div class="lot" data-lote-nome>Lote 1, primeiras 15 vagas</div>
       <div class="big" data-preco>R$ 297</div>
       <div class="once">Pagamento único, pela Cakto, com Pix e cartão</div>
-      <div class="parcelado" data-parcelado>ou em até 12x de R$ 30,68 no cartão (com juros)</div>
+      <div class="parcelado" data-parcelado>ou em até 12x de R$ 30,68 no cartão</div>
       <div class="seats">Restam <strong data-vagas>50</strong> de 50 vagas nesta turma</div>
       <div class="turn" data-lote-nota>Quando o lote 1 acabar, o ingresso sobe para R$ 397 e não volta.</div>
     </div>
@@ -302,11 +302,11 @@
 // Fallback estático da página: lote 1, R$ 297, checkout do lote 1, 50 vagas.
 (function () {
   var API = "https://imersao-lotes-controlador.clipflow-stripe-worker.workers.dev/lote";
-  // Parcelado máximo de cada lote, conferido nos checkouts reais da Cakto em 2026-12-30 (cartão, com juros).
+  // Parcelado máximo de cada lote, conferido nos checkouts reais da Cakto em 2026-12-30 (cartão).
   var PARCELADO = {
-    1: "ou em até 12x de R$ 30,68 no cartão (com juros)",
-    2: "ou em até 12x de R$ 41,01 no cartão (com juros)",
-    3: "ou em até 12x de R$ 51,34 no cartão (com juros)"
+    1: "ou em até 12x de R$ 30,68 no cartão",
+    2: "ou em até 12x de R$ 41,01 no cartão",
+    3: "ou em até 12x de R$ 51,34 no cartão"
   };
   function fmt(v) { return "R$ " + Number(v).toLocaleString("pt-BR"); }
   function apply(e) {
