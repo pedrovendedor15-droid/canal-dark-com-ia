@@ -22,6 +22,7 @@
   .btn { display:block; max-width:520px; margin:18px auto; background:#e10600; color:#fff; text-align:center; padding:18px 24px; border-radius:10px; font-weight:900; font-size:19px; text-transform:uppercase; text-decoration:none; }
   .btn:hover { background:#b00500; }
   .lock-note { text-align:center; color:#bdbdbd; font-size:14px; margin-bottom:10px; }
+  .parcelado { text-align:center; color:#e8e8e8; font-size:16px; margin:2px 0 8px; }
   section { padding:34px 0 6px; }
   h2 { font-size:clamp(22px,4vw,32px); font-weight:900; text-transform:uppercase; margin-bottom:14px; }
   h2 .y { color:#ffd400; }
@@ -67,6 +68,7 @@
     <span class="badge">Apenas 50 vagas</span>
   </div>
   <div class="price"><span data-lote-nome>Lote 1</span> por <strong data-preco>R$ 297</strong></div>
+  <p class="parcelado" data-parcelado>ou em até 12x de R$ 30,68 no cartão (com juros)</p>
   <p class="lock-note" data-vagas>Restam 50 de 50 vagas.</p>
   <a class="btn buy" href="https://pay.cakto.com.br/b7j7sgs_1589576">Quero minha vaga por <span data-preco>R$ 297</span></a>
   <p class="lock-note">Pagamento pela Cakto, com cartão e Pix. Garantia de 7 dias.</p>
@@ -208,6 +210,12 @@
 // Fallback estático da página: lote 1, R$ 297, checkout do lote 1.
 (function () {
   var API = "https://imersao-lotes-controlador.clipflow-stripe-worker.workers.dev/lote";
+  // Parcelado máximo de cada lote, conferido nos checkouts reais da Cakto em 2026-12-30 (cartão, com juros).
+  var PARCELADO = {
+    1: "ou em até 12x de R$ 30,68 no cartão (com juros)",
+    2: "ou em até 12x de R$ 41,01 no cartão (com juros)",
+    3: "ou em até 12x de R$ 51,34 no cartão (com juros)"
+  };
   function fmt(v) { return "R$ " + Number(v).toLocaleString("pt-BR"); }
   function nomeLote(e) {
     if (e.esgotado) return "Turma esgotada";
@@ -220,6 +228,10 @@
     if (!e.esgotado && e.preco_atual) {
       document.querySelectorAll("[data-preco]").forEach(function (el) { el.textContent = fmt(e.preco_atual); });
     }
+    document.querySelectorAll("[data-parcelado]").forEach(function (el) {
+      if (e.esgotado) { el.style.display = "none"; }
+      else if (PARCELADO[e.lote_atual]) { el.style.display = ""; el.textContent = PARCELADO[e.lote_atual]; }
+    });
     document.querySelectorAll("[data-vagas]").forEach(function (el) {
       el.textContent = e.esgotado
         ? "Turma esgotada: as 50 vagas foram preenchidas."

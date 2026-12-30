@@ -91,6 +91,7 @@
   .price-card .lot { color:#ffd400; font-weight:800; letter-spacing:1.5px; font-size:13.5px; text-transform:uppercase; }
   .price-card .big { color:#ffd400; font-size:54px; font-weight:900; line-height:1.05; margin:6px 0 2px; }
   .price-card .once { color:#a9a9a9; font-size:14px; }
+  .price-card .parcelado { color:#e8e8e8; font-size:15.5px; margin-top:4px; }
   .price-card .seats { margin-top:12px; font-size:16px; color:#fff; }
   .price-card .seats strong { color:#ff5a52; }
   .price-card .turn { margin-top:6px; font-size:14.5px; color:#cfcfcf; }
@@ -235,6 +236,7 @@
       <div class="lot" data-lote-nome>Lote 1, primeiras 15 vagas</div>
       <div class="big" data-preco>R$ 297</div>
       <div class="once">Pagamento único, pela Cakto, com Pix e cartão</div>
+      <div class="parcelado" data-parcelado>ou em até 12x de R$ 30,68 no cartão (com juros)</div>
       <div class="seats">Restam <strong data-vagas>50</strong> de 50 vagas nesta turma</div>
       <div class="turn" data-lote-nota>Quando o lote 1 acabar, o ingresso sobe para R$ 397 e não volta.</div>
     </div>
@@ -300,6 +302,12 @@
 // Fallback estático da página: lote 1, R$ 297, checkout do lote 1, 50 vagas.
 (function () {
   var API = "https://imersao-lotes-controlador.clipflow-stripe-worker.workers.dev/lote";
+  // Parcelado máximo de cada lote, conferido nos checkouts reais da Cakto em 2026-12-30 (cartão, com juros).
+  var PARCELADO = {
+    1: "ou em até 12x de R$ 30,68 no cartão (com juros)",
+    2: "ou em até 12x de R$ 41,01 no cartão (com juros)",
+    3: "ou em até 12x de R$ 51,34 no cartão (com juros)"
+  };
   function fmt(v) { return "R$ " + Number(v).toLocaleString("pt-BR"); }
   function apply(e) {
     var total = (typeof e.vagas_restantes === "number" && typeof e.vendidos === "number")
@@ -331,6 +339,10 @@
     if (!e.esgotado && e.preco_atual) {
       document.querySelectorAll("[data-preco]").forEach(function (el) { el.textContent = fmt(e.preco_atual); });
     }
+    document.querySelectorAll("[data-parcelado]").forEach(function (el) {
+      if (e.esgotado) { el.style.display = "none"; }
+      else if (PARCELADO[e.lote_atual]) { el.style.display = ""; el.textContent = PARCELADO[e.lote_atual]; }
+    });
     if (e.esgotado) {
       document.querySelectorAll(".price-card .big").forEach(function (el) { el.textContent = "Esgotado"; });
       document.querySelectorAll(".sticky .s-price").forEach(function (el) { el.innerHTML = "<small>Turma</small>Esgotada"; });
