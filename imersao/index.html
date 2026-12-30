@@ -24,9 +24,24 @@
   .lock-note { text-align:center; color:#bdbdbd; font-size:14px; margin-bottom:10px; }
   .parcelado { text-align:center; color:#e8e8e8; font-size:16px; margin:2px 0 8px; }
   .video-shell { position:relative; width:min(100%,334px); aspect-ratio:9/16; margin:30px auto 6px; border-radius:24px; box-shadow:0 0 0 1px #ffffff40, 0 22px 55px #0007; overflow:hidden; background:#252527; }
-  .video-shell video { width:100%; height:100%; display:block; }
+  .video-shell video { width:100%; height:100%; display:block; object-fit:cover; background:#000; border:0; }
   .sound-btn { position:absolute; left:50%; bottom:16%; transform:translateX(-50%); border:none; padding:13px 15px; border-radius:24px; background:#ffd400; color:#161616; font-weight:800; font-size:12px; font-family:Archivo, system-ui, sans-serif; white-space:nowrap; cursor:pointer; display:inline-flex; align-items:center; gap:7px; }
   @media (max-width:640px){ .video-shell { width:min(95%,320px); } }
+  .hero-tail { text-align:center; }
+  .gatewrap { position:relative; }
+  .gate-inner { transition:filter .7s ease; }
+  .gatewrap.locked .gate-inner { filter:blur(12px) brightness(.6); -webkit-filter:blur(12px) brightness(.6); pointer-events:none; user-select:none; }
+  .gate-overlay { position:absolute; inset:0; z-index:40; display:none; padding:0 16px; }
+  .gatewrap.locked .gate-overlay { display:block; }
+  .gate-card { position:sticky; top:12vh; max-width:430px; margin:26px auto 0; background:rgba(14,14,14,.94); border:1px solid #ffd400; border-radius:18px; padding:28px 24px; text-align:center; box-shadow:0 22px 60px rgba(0,0,0,.65); }
+  .gate-card h3 { font-size:21px; font-weight:900; text-transform:uppercase; margin-bottom:10px; }
+  .gate-card p { font-size:15.5px; color:#e6e6e6; }
+  .gate-bar { background:#2b2b2b; height:10px; border-radius:99px; overflow:hidden; margin:18px 0 8px; }
+  .gate-bar i { display:block; height:100%; width:0%; background:#ffd400; transition:width .4s ease; }
+  .gate-prog { font-size:14px; color:#cfcfcf; }
+  .gate-prog strong { color:#ffd400; }
+  .gate-btn { margin-top:16px; background:#e10600; color:#fff; border:none; padding:15px 26px; border-radius:10px; font-weight:900; font-size:16px; text-transform:uppercase; cursor:pointer; font-family:Archivo, system-ui, sans-serif; }
+  .gate-btn:hover { background:#b00500; }
   section { padding:34px 0 6px; }
   h2 { font-size:clamp(22px,4vw,32px); font-weight:900; text-transform:uppercase; margin-bottom:14px; }
   h2 .y { color:#ffd400; }
@@ -62,6 +77,7 @@
   .wa-float svg { width:21px; height:21px; flex:none; }
   @media (max-width:640px){ .wa-float { right:12px; bottom:12px; font-size:14px; padding:12px 16px; } }
 </style>
+<noscript><style>.gatewrap.locked .gate-inner{filter:none !important;-webkit-filter:none !important;pointer-events:auto !important}.gate-overlay{display:none !important}</style></noscript>
 </head>
 <body>
 
@@ -70,6 +86,11 @@
   <h1>Entre sem canal. <span class="y">Saia com o canal criado</span>, o primeiro vídeo pronto <span class="r">e o plano de 30 dias montado.</span></h1>
   <p class="sub">4 horas de produção guiada, presencial, em São Paulo. Nada de palestra: você executa cada etapa na sala, no seu notebook ou celular, com acompanhamento de perto.</p>
   <div class="video-shell"><video aria-label="Pedro apresenta a Imersão Canal Dark com IA" class="vsl-video" controls playsinline webkit-playsinline muted autoplay loop preload="auto"></video><button id="som" class="sound-btn" type="button"><span>🔊</span><span data-label>TOQUE PARA OUVIR</span></button></div>
+</header>
+
+<div class="gatewrap locked" id="gatewrap">
+<div class="gate-inner">
+  <div class="wrap hero-tail">
   <div class="badges">
     <span class="badge">Domingo, 24 de janeiro de 2027</span>
     <span class="badge">Das 14h às 18h</span>
@@ -81,7 +102,7 @@
   <p class="lock-note" data-vagas>Restam 50 de 50 vagas.</p>
   <a class="btn buy" href="https://pay.cakto.com.br/b7j7sgs_1589576">Quero minha vaga por <span data-preco>R$ 297</span></a>
   <p class="lock-note">Pagamento pela Cakto, com cartão e Pix. Garantia de 7 dias.</p>
-</header>
+  </div>
 
 <main class="wrap">
 
@@ -217,6 +238,18 @@
 
 <footer>Imersão Canal Dark com IA, presencial em São Paulo. Contato: contato@pedroramos.info</footer>
 
+</div>
+<div class="gate-overlay">
+  <div class="gate-card">
+    <h3>🔒 Conteúdo completo bloqueado</h3>
+    <p>Assista a 40 segundos da apresentação para liberar todos os detalhes da imersão. O conteúdo destrava sozinho, aqui mesmo nesta página.</p>
+    <div class="gate-bar"><i id="gateBarFill"></i></div>
+    <p class="gate-prog">Você já assistiu a <strong id="gateSec">0</strong> de 40 segundos da apresentação</p>
+    <button class="gate-btn" id="gateBtn" type="button">▶ Continuar assistindo</button>
+  </div>
+</div>
+</div>
+
 <script>
 // Lote vigente via controlador de lotes (Cloudflare Worker).
 // Fallback estático da página: lote 1, R$ 297, checkout do lote 1.
@@ -335,6 +368,140 @@
   video.src = '/vsl-imersao-completa.mp4';
   video.load();
   onReady();
+})();
+</script>
+
+<script>
+// Trava de conteúdo da imersão: o restante da página só libera depois de 40
+// segundos de vídeo assistidos de verdade (trechos únicos, via timeupdate;
+// arrastar a barra não conta). Destrave fica salvo no navegador (localStorage).
+// Também envia eventos anônimos de retenção para o controlador de lotes,
+// que alimenta a seção da imersão dentro do CRM do ebook.
+(function () {
+  var video = document.querySelector('video.vsl-video');
+  var gate = document.getElementById('gatewrap');
+  if (!video || !gate) return;
+  var API = 'https://imersao-lotes-controlador.clipflow-stripe-worker.workers.dev/vsl-event';
+  var UNLOCK_KEY = 'imersao_vsl_unlocked';
+  var SID_KEY = 'imersao_vsl_sid';
+  var MILES = [25, 50, 60, 75, 100];
+  var sid = null;
+  try {
+    sid = localStorage.getItem(SID_KEY);
+    if (!sid) {
+      sid = 's-' + Date.now().toString(36) + '-' + Math.random().toString(36).slice(2, 12);
+      localStorage.setItem(SID_KEY, sid);
+    }
+  } catch (e) {
+    sid = 's-' + Math.random().toString(36).slice(2, 14);
+  }
+  var UNLOCK_SECONDS = 40;
+  var unlocked = false;
+  try { unlocked = localStorage.getItem(UNLOCK_KEY) === '1'; } catch (e) {}
+  if (unlocked) gate.classList.remove('locked');
+
+  var intervals = [];
+  var lastT = null;
+  var started = false;
+  var sentMax = -1;
+  var sentSec = -1;
+  var sentMiles = {};
+  var shownSec = -1;
+  var secEl = document.getElementById('gateSec');
+  var barEl = document.getElementById('gateBarFill');
+
+  function addInterval(a, b) {
+    if (!(b > a)) return;
+    intervals.push([a, b]);
+    intervals.sort(function (x, y) { return x[0] - y[0]; });
+    var merged = [];
+    for (var i = 0; i < intervals.length; i++) {
+      var cur = intervals[i];
+      var last = merged[merged.length - 1];
+      if (last && cur[0] <= last[1] + 0.05) { if (cur[1] > last[1]) last[1] = cur[1]; }
+      else merged.push([cur[0], cur[1]]);
+    }
+    intervals = merged;
+  }
+  function watchedSeconds() {
+    var tot = 0;
+    for (var i = 0; i < intervals.length; i++) tot += intervals[i][1] - intervals[i][0];
+    return tot;
+  }
+  function pct() {
+    var d = video.duration;
+    if (!d || !isFinite(d)) return 0;
+    return Math.min(100, watchedSeconds() / d * 100);
+  }
+  function send(maxPct, viaBeacon) {
+    var m = Math.round(maxPct * 10) / 10;
+    var s = Math.round(watchedSeconds() * 10) / 10;
+    var payload = JSON.stringify({ sid: sid, max: m, sec: s });
+    try {
+      if (viaBeacon && navigator.sendBeacon) {
+        navigator.sendBeacon(API, new Blob([payload], { type: 'text/plain' }));
+      } else {
+        fetch(API, { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: payload, keepalive: true }).catch(function () {});
+      }
+    } catch (e) {}
+    if (m > sentMax) sentMax = m;
+    if (s > sentSec) sentSec = s;
+    MILES.forEach(function (ms) { if (maxPct >= ms) sentMiles[ms] = 1; });
+  }
+  function maybeSend(p, force) {
+    var hitMile = MILES.some(function (ms) { return p >= ms && !sentMiles[ms]; });
+    var hitUnlock = watchedSeconds() >= UNLOCK_SECONDS && sentSec < UNLOCK_SECONDS;
+    if (force || hitMile || hitUnlock || p - sentMax >= 5) send(p, !!force);
+  }
+  function unlock() {
+    if (unlocked) return;
+    unlocked = true;
+    gate.classList.remove('locked');
+    try { localStorage.setItem(UNLOCK_KEY, '1'); } catch (e) {}
+  }
+  function updateUI() {
+    var w = watchedSeconds();
+    var whole = Math.floor(w);
+    if (whole === shownSec) return;
+    shownSec = whole;
+    if (secEl) secEl.textContent = Math.min(UNLOCK_SECONDS, whole);
+    if (barEl) barEl.style.width = Math.min(100, w / UNLOCK_SECONDS * 100) + '%';
+  }
+
+  video.addEventListener('play', function () {
+    lastT = video.currentTime;
+    if (!started) { started = true; send(0, false); }
+  });
+  video.addEventListener('timeupdate', function () {
+    var t = video.currentTime;
+    if (lastT !== null && !video.seeking && !video.paused) {
+      var dt = t - lastT;
+      if (dt > 0 && dt <= 1.5) addInterval(lastT, t);
+      else if (dt < 0 && video.duration && lastT < video.duration) addInterval(lastT, video.duration);
+    }
+    lastT = t;
+    var p = pct();
+    updateUI();
+    if (watchedSeconds() >= UNLOCK_SECONDS) { maybeSend(p, true); unlock(); }
+    else maybeSend(p, false);
+  });
+  video.addEventListener('seeking', function () { lastT = null; });
+  video.addEventListener('pause', function () { lastT = null; send(pct(), true); });
+  document.addEventListener('visibilitychange', function () {
+    if (document.visibilityState === 'hidden') send(pct(), true);
+  });
+  window.addEventListener('pagehide', function () { send(pct(), true); });
+
+  var gbtn = document.getElementById('gateBtn');
+  if (gbtn) gbtn.addEventListener('click', function () {
+    var shell = document.querySelector('.video-shell');
+    if (shell) shell.scrollIntoView({ behavior: 'smooth', block: 'center' });
+    setTimeout(function () {
+      var som = document.getElementById('som');
+      if (som) som.click();
+      else { video.muted = false; video.play().catch(function () {}); }
+    }, 450);
+  });
 })();
 </script>
 
