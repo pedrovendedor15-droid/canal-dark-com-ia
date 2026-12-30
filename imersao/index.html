@@ -23,6 +23,10 @@
   .btn:hover { background:#b00500; }
   .lock-note { text-align:center; color:#bdbdbd; font-size:14px; margin-bottom:10px; }
   .parcelado { text-align:center; color:#e8e8e8; font-size:16px; margin:2px 0 8px; }
+  .video-shell { position:relative; width:min(100%,334px); aspect-ratio:9/16; margin:30px auto 6px; border-radius:24px; box-shadow:0 0 0 1px #ffffff40, 0 22px 55px #0007; overflow:hidden; background:#252527; }
+  .video-shell video { width:100%; height:100%; display:block; }
+  .sound-btn { position:absolute; left:50%; bottom:16%; transform:translateX(-50%); border:none; padding:13px 15px; border-radius:24px; background:#ffd400; color:#161616; font-weight:800; font-size:12px; font-family:Archivo, system-ui, sans-serif; white-space:nowrap; cursor:pointer; display:inline-flex; align-items:center; gap:7px; }
+  @media (max-width:640px){ .video-shell { width:min(95%,320px); } }
   section { padding:34px 0 6px; }
   h2 { font-size:clamp(22px,4vw,32px); font-weight:900; text-transform:uppercase; margin-bottom:14px; }
   h2 .y { color:#ffd400; }
@@ -65,6 +69,7 @@
   <div class="eyebrow">Imersão presencial • São Paulo • Turma única</div>
   <h1>Entre sem canal. <span class="y">Saia com o canal criado</span>, o primeiro vídeo pronto <span class="r">e o plano de 30 dias montado.</span></h1>
   <p class="sub">4 horas de produção guiada, presencial, em São Paulo. Nada de palestra: você executa cada etapa na sala, no seu notebook ou celular, com acompanhamento de perto.</p>
+  <div class="video-shell"><video aria-label="Pedro apresenta a Imersão Canal Dark com IA" class="vsl-video" controls playsinline webkit-playsinline muted autoplay loop preload="auto"></video><button id="som" class="sound-btn" type="button"><span>🔊</span><span data-label>TOQUE PARA OUVIR</span></button></div>
   <div class="badges">
     <span class="badge">Domingo, 24 de janeiro de 2027</span>
     <span class="badge">Das 14h às 18h</span>
@@ -283,6 +288,53 @@
     .then(function (r) { if (!r.ok) throw new Error("http " + r.status); return r.json(); })
     .then(apply)
     .catch(function () { /* mantém o fallback estático: lote 1, R$ 297 */ });
+})();
+</script>
+
+<script>
+// Mini VSL da imersão: autoplay mudo; "TOQUE PARA OUVIR" reinicia com som (mesmo padrão da home).
+(function () {
+  var video = document.querySelector('video.vsl-video');
+  var sound = document.getElementById('som');
+  if (!video || !sound) return;
+  var ready = false, wantSound = false, armed = false;
+  var label = sound.querySelector('[data-label]') || sound;
+  function setLabel(t) { label.textContent = t; }
+  setLabel('CARREGANDO…');
+  function armRetention() {
+    if (armed) return; armed = true;
+    video.addEventListener('timeupdate', function () {
+      var p = video.duration ? video.currentTime / video.duration : 0;
+      [.25, .5, .75, 1].forEach(function (m) {
+        if (p >= (m == 1 ? .98 : m) && !video['v' + m]) { video['v' + m] = 1; if (window.fbq) fbq('trackCustom', 'VSL_' + (m * 100), { percent: m * 100, seconds: Math.round(video.currentTime) }); }
+      });
+    });
+  }
+  function playWithSound() {
+    video.muted = false; video.volume = 1;
+    try { video.currentTime = 0; } catch (e) {}
+    var pr = video.play();
+    if (pr && pr.catch) pr.catch(function () { video.muted = true; video.play().catch(function () {}); setTimeout(function () { video.muted = false; video.volume = 1; }, 300); });
+    armRetention();
+    video.addEventListener('playing', function () { if (sound.parentNode) sound.remove(); }, { once: true });
+  }
+  function onReady() {
+    ready = true;
+    setLabel('TOQUE PARA OUVIR');
+    if (wantSound) { playWithSound(); return; }
+    video.muted = true;
+    var pr = video.play();
+    if (pr && pr.catch) pr.catch(function () {
+      video.addEventListener('canplay', function () { if (!wantSound) { video.muted = true; video.play().catch(function () {}); } }, { once: true });
+    });
+  }
+  sound.addEventListener('click', function () {
+    wantSound = true;
+    if (ready) playWithSound(); else setLabel('CARREGANDO…');
+  });
+  video.src = '/vsl-imersao-completa.mp4';
+  video.load();
+  onReady();
 })();
 </script>
 
