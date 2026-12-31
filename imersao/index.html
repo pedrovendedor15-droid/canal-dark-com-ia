@@ -23,25 +23,34 @@
   .btn:hover { background:#b00500; }
   .lock-note { text-align:center; color:#bdbdbd; font-size:14px; margin-bottom:10px; }
   .parcelado { text-align:center; color:#e8e8e8; font-size:16px; margin:2px 0 8px; }
-  .video-shell { position:relative; width:min(100%,334px); aspect-ratio:9/16; margin:30px auto 6px; border-radius:24px; box-shadow:0 0 0 1px #ffffff40, 0 22px 55px #0007; overflow:hidden; background:#252527; }
+  .video-shell { position:relative; width:min(100%,340px); aspect-ratio:9/16; margin:30px auto 6px; border-radius:12px; box-shadow:0 18px 45px rgba(0,0,0,.55); overflow:hidden; background:#000; }
   .video-shell video { width:100%; height:100%; display:block; object-fit:cover; background:#000; border:0; }
-  .sound-btn { position:absolute; left:50%; bottom:16%; transform:translateX(-50%); border:none; padding:13px 15px; border-radius:24px; background:#ffd400; color:#161616; font-weight:800; font-size:12px; font-family:Archivo, system-ui, sans-serif; white-space:nowrap; cursor:pointer; display:inline-flex; align-items:center; gap:7px; }
-  @media (max-width:640px){ .video-shell { width:min(95%,320px); } }
+  .video-shell:fullscreen { width:100%; height:100%; aspect-ratio:auto; border-radius:0; }
+  .video-shell:fullscreen video { object-fit:contain; }
+  .sound-btn { position:absolute; left:50%; bottom:18%; transform:translateX(-50%); z-index:6; border:none; padding:13px 15px; border-radius:24px; background:#ffd400; color:#161616; font-weight:800; font-size:12px; font-family:Archivo, system-ui, sans-serif; white-space:nowrap; cursor:pointer; display:inline-flex; align-items:center; gap:7px; }
+  @media (max-width:640px){ .video-shell { width:min(95%,330px); } }
+  .yt-center { position:absolute; inset:0; margin:auto; width:68px; height:68px; border-radius:50%; border:none; background:rgba(0,0,0,.62); color:#fff; cursor:pointer; display:none; align-items:center; justify-content:center; z-index:5; padding:0; }
+  .yt-center svg { width:30px; height:30px; margin-left:3px; }
+  .video-shell.paused .yt-center { display:flex; }
+  .yt-controls { position:absolute; left:0; right:0; bottom:0; z-index:5; padding:26px 10px 6px; background:linear-gradient(to top, rgba(0,0,0,.72), rgba(0,0,0,0)); opacity:1; transition:opacity .25s ease; }
+  .video-shell.hide-ui .yt-controls { opacity:0; pointer-events:none; }
+  .video-shell.hide-ui { cursor:none; }
+  .yt-progress { padding:6px 2px; cursor:pointer; touch-action:none; }
+  .yt-progress-bg { position:relative; height:3px; background:rgba(255,255,255,.32); border-radius:99px; }
+  .yt-progress:hover .yt-progress-bg, .yt-progress:active .yt-progress-bg { height:5px; }
+  .yt-fill { position:absolute; left:0; top:0; bottom:0; width:0%; background:#f03; border-radius:99px; }
+  .yt-dot { position:absolute; top:50%; left:0%; width:12px; height:12px; border-radius:50%; background:#f03; transform:translate(-50%,-50%); }
+  .yt-bar { display:flex; align-items:center; gap:4px; }
+  .yt-btn { background:none; border:none; color:#fff; width:38px; height:38px; display:inline-flex; align-items:center; justify-content:center; cursor:pointer; padding:0; border-radius:50%; }
+  .yt-btn:active { background:rgba(255,255,255,.16); }
+  .yt-btn svg { width:23px; height:23px; }
+  .yt-time { color:#fff; font-size:12.5px; font-weight:600; letter-spacing:.2px; margin-left:2px; font-family:Archivo, system-ui, sans-serif; }
+  .yt-time .sep { opacity:.65; margin:0 2px; }
+  .yt-time .dur { opacity:.85; }
+  .yt-spacer { flex:1; }
   .hero-tail { text-align:center; }
   .gatewrap { position:relative; }
-  .gate-inner { transition:filter .7s ease; }
-  .gatewrap.locked .gate-inner { filter:blur(12px) brightness(.6); -webkit-filter:blur(12px) brightness(.6); pointer-events:none; user-select:none; }
-  .gate-overlay { position:absolute; inset:0; z-index:40; display:none; padding:0 16px; }
-  .gatewrap.locked .gate-overlay { display:block; }
-  .gate-card { position:sticky; top:12vh; max-width:430px; margin:26px auto 0; background:rgba(14,14,14,.94); border:1px solid #ffd400; border-radius:18px; padding:28px 24px; text-align:center; box-shadow:0 22px 60px rgba(0,0,0,.65); }
-  .gate-card h3 { font-size:21px; font-weight:900; text-transform:uppercase; margin-bottom:10px; }
-  .gate-card p { font-size:15.5px; color:#e6e6e6; }
-  .gate-bar { background:#2b2b2b; height:10px; border-radius:99px; overflow:hidden; margin:18px 0 8px; }
-  .gate-bar i { display:block; height:100%; width:0%; background:#ffd400; transition:width .4s ease; }
-  .gate-prog { font-size:14px; color:#cfcfcf; }
-  .gate-prog strong { color:#ffd400; }
-  .gate-btn { margin-top:16px; background:#e10600; color:#fff; border:none; padding:15px 26px; border-radius:10px; font-weight:900; font-size:16px; text-transform:uppercase; cursor:pointer; font-family:Archivo, system-ui, sans-serif; }
-  .gate-btn:hover { background:#b00500; }
+  .gatewrap.locked .gate-inner { display:none; }
   section { padding:34px 0 6px; }
   h2 { font-size:clamp(22px,4vw,32px); font-weight:900; text-transform:uppercase; margin-bottom:14px; }
   h2 .y { color:#ffd400; }
@@ -77,7 +86,7 @@
   .wa-float svg { width:21px; height:21px; flex:none; }
   @media (max-width:640px){ .wa-float { right:12px; bottom:12px; font-size:14px; padding:12px 16px; } }
 </style>
-<noscript><style>.gatewrap.locked .gate-inner{filter:none !important;-webkit-filter:none !important;pointer-events:auto !important}.gate-overlay{display:none !important}</style></noscript>
+<noscript><style>.gatewrap.locked .gate-inner{display:block !important}</style></noscript>
 </head>
 <body>
 
@@ -85,7 +94,7 @@
   <div class="eyebrow">Imersão presencial • São Paulo • Turma única</div>
   <h1>Entre sem canal. <span class="y">Saia com o canal criado</span>, o primeiro vídeo pronto <span class="r">e o plano de 30 dias montado.</span></h1>
   <p class="sub">4 horas de produção guiada, presencial, em São Paulo. Nada de palestra: você executa cada etapa na sala, no seu notebook ou celular, com acompanhamento de perto.</p>
-  <div class="video-shell"><video aria-label="Pedro apresenta a Imersão Canal Dark com IA" class="vsl-video" controls playsinline webkit-playsinline muted autoplay loop preload="auto"></video><button id="som" class="sound-btn" type="button"><span>🔊</span><span data-label>TOQUE PARA OUVIR</span></button></div>
+  <div class="video-shell" id="ytShell"><video aria-label="Pedro apresenta a Imersão Canal Dark com IA" class="vsl-video" playsinline webkit-playsinline muted autoplay loop preload="auto"></video><button id="som" class="sound-btn" type="button"><span>🔊</span><span data-label>TOQUE PARA OUVIR</span></button><button class="yt-center" id="ytCenter" type="button" aria-label="Reproduzir"><svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M8 5v14l11-7z"/></svg></button><div class="yt-controls" id="ytControls"><div class="yt-progress" id="ytProgress"><div class="yt-progress-bg"><div class="yt-fill" id="ytFill"></div><div class="yt-dot" id="ytDot"></div></div></div><div class="yt-bar"><button class="yt-btn" id="ytPlay" type="button" aria-label="Reproduzir ou pausar"></button><button class="yt-btn" id="ytMute" type="button" aria-label="Ativar ou desativar o som"></button><span class="yt-time"><span id="ytCur">0:00</span><span class="sep">/</span><span class="dur" id="ytDur">0:00</span></span><span class="yt-spacer"></span><button class="yt-btn" id="ytFull" type="button" aria-label="Tela cheia"><svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M7 14H5v5h5v-2H7v-3zm-2-4h2V7h3V5H5v5zm12 7h-3v2h5v-5h-2v3zM14 5v2h3v3h2V5h-5z"/></svg></button></div></div></div>
 </header>
 
 <div class="gatewrap locked" id="gatewrap">
@@ -238,15 +247,6 @@
 
 <footer>Imersão Canal Dark com IA, presencial em São Paulo. Contato: contato@pedroramos.info</footer>
 
-</div>
-<div class="gate-overlay">
-  <div class="gate-card">
-    <h3>🔒 Conteúdo completo bloqueado</h3>
-    <p>Assista a 40 segundos da apresentação para liberar todos os detalhes da imersão. O conteúdo destrava sozinho, aqui mesmo nesta página.</p>
-    <div class="gate-bar"><i id="gateBarFill"></i></div>
-    <p class="gate-prog">Você já assistiu a <strong id="gateSec">0</strong> de 40 segundos da apresentação</p>
-    <button class="gate-btn" id="gateBtn" type="button">▶ Continuar assistindo</button>
-  </div>
 </div>
 </div>
 
@@ -502,6 +502,102 @@
       else { video.muted = false; video.play().catch(function () {}); }
     }, 450);
   });
+})();
+</script>
+
+<script>
+// Player estilo YouTube da VSL: controles próprios (play/pause, barra de
+// progresso vermelha clicável, tempo, som e tela cheia), sem os controles
+// nativos do navegador. Não interfere na trava de 40s nem na retenção:
+// só lê e comanda o mesmo elemento de vídeo.
+(function () {
+  var shell = document.getElementById('ytShell');
+  var video = document.querySelector('video.vsl-video');
+  if (!shell || !video) return;
+  var btnPlay = document.getElementById('ytPlay');
+  var btnCenter = document.getElementById('ytCenter');
+  var btnMute = document.getElementById('ytMute');
+  var btnFull = document.getElementById('ytFull');
+  var prog = document.getElementById('ytProgress');
+  var fill = document.getElementById('ytFill');
+  var dot = document.getElementById('ytDot');
+  var curEl = document.getElementById('ytCur');
+  var durEl = document.getElementById('ytDur');
+  var ICO_PLAY = '<svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M8 5v14l11-7z"/></svg>';
+  var ICO_PAUSE = '<svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M6 19h4V5H6v14zm8-14v14h4V5h-4z"/></svg>';
+  var ICO_VOL = '<svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M3 9v6h4l5 5V4L7 9H3zm13.5 3a4.5 4.5 0 0 0-2.5-4v8a4.5 4.5 0 0 0 2.5-4zM14 3.2v2.1a7 7 0 0 1 0 13.4v2.1a9 9 0 0 0 0-17.6z"/></svg>';
+  var ICO_MUDO = '<svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M16.5 12A4.5 4.5 0 0 0 14 7.97v2.2l2.45 2.45c.03-.2.05-.41.05-.62zM19 12c0 .94-.2 1.82-.54 2.64l1.51 1.51A8.8 8.8 0 0 0 21 12c0-4.28-2.99-7.86-7-8.77v2.06c2.89.86 5 3.54 5 6.71zM4.27 3 3 4.27 7.73 9H3v6h4l5 5v-6.73l4.25 4.25c-.67.52-1.42.93-2.25 1.18v2.06a8.99 8.99 0 0 0 3.69-1.81L19.73 21 21 19.73l-9-9L4.27 3zM12 4 9.91 6.09 12 8.18V4z"/></svg>';
+  function fmt(t) {
+    if (!isFinite(t) || t < 0) t = 0;
+    var s = Math.floor(t % 60), m = Math.floor(t / 60);
+    return m + ':' + (s < 10 ? '0' : '') + s;
+  }
+  function syncIcons() {
+    btnPlay.innerHTML = video.paused ? ICO_PLAY : ICO_PAUSE;
+    btnMute.innerHTML = (video.muted || video.volume === 0) ? ICO_MUDO : ICO_VOL;
+    shell.classList.toggle('paused', video.paused);
+  }
+  function syncTime() {
+    var d = video.duration;
+    curEl.textContent = fmt(video.currentTime);
+    durEl.textContent = fmt(d);
+    var p = d && isFinite(d) ? (video.currentTime / d * 100) : 0;
+    fill.style.width = p + '%';
+    dot.style.left = p + '%';
+  }
+  var hideTimer = null;
+  function wake() {
+    shell.classList.remove('hide-ui');
+    if (hideTimer) clearTimeout(hideTimer);
+    if (!video.paused) hideTimer = setTimeout(function () { shell.classList.add('hide-ui'); }, 2600);
+  }
+  function toggle() {
+    if (video.paused) video.play().catch(function () {});
+    else video.pause();
+    wake();
+  }
+  btnPlay.addEventListener('click', function (e) { e.stopPropagation(); toggle(); });
+  btnCenter.addEventListener('click', function (e) { e.stopPropagation(); toggle(); });
+  video.addEventListener('click', toggle);
+  btnMute.addEventListener('click', function (e) {
+    e.stopPropagation();
+    var som = document.getElementById('som');
+    if (video.muted && som) { som.click(); }
+    else { video.muted = !video.muted; if (!video.muted) video.volume = 1; }
+    syncIcons(); wake();
+  });
+  btnFull.addEventListener('click', function (e) {
+    e.stopPropagation();
+    try {
+      if (document.fullscreenElement) document.exitFullscreen();
+      else if (shell.requestFullscreen) shell.requestFullscreen();
+      else if (video.webkitEnterFullscreen) video.webkitEnterFullscreen();
+    } catch (err) {}
+    wake();
+  });
+  function seekEvt(e) {
+    var r = prog.getBoundingClientRect();
+    var x = (e.touches && e.touches[0] ? e.touches[0].clientX : e.clientX);
+    var p = Math.min(1, Math.max(0, (x - r.left) / r.width));
+    if (video.duration && isFinite(video.duration)) {
+      try { video.currentTime = p * video.duration; } catch (err) {}
+    }
+    syncTime();
+  }
+  var dragging = false;
+  prog.addEventListener('pointerdown', function (e) { dragging = true; try { prog.setPointerCapture(e.pointerId); } catch (err) {} seekEvt(e); e.stopPropagation(); });
+  prog.addEventListener('pointermove', function (e) { if (dragging) seekEvt(e); });
+  prog.addEventListener('pointerup', function () { dragging = false; });
+  prog.addEventListener('pointercancel', function () { dragging = false; });
+  prog.addEventListener('click', function (e) { e.stopPropagation(); });
+  shell.addEventListener('pointerdown', wake);
+  shell.addEventListener('mousemove', wake);
+  video.addEventListener('play', function () { syncIcons(); wake(); });
+  video.addEventListener('pause', function () { syncIcons(); shell.classList.remove('hide-ui'); });
+  video.addEventListener('timeupdate', syncTime);
+  video.addEventListener('loadedmetadata', syncTime);
+  video.addEventListener('volumechange', syncIcons);
+  syncIcons(); syncTime(); wake();
 })();
 </script>
 
